@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe Keren</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle, #0f2027, #203a43, #2c5364);
+    font-family: Arial;
+    color: white;
+}
+
+.container {
+    text-align: center;
+}
+
+h1 {
+    color: cyan;
+    text-shadow: 0 0 15px cyan;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 10px;
+    margin: 20px auto;
+}
+
+.cell {
+    width: 100px;
+    height: 100px;
+    background: #111;
+    border-radius: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 10px #000;
+}
+
+.cell:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 15px cyan;
+}
+
+.cell.X {
+    color: cyan;
+    animation: pop 0.3s ease;
+}
+
+.cell.O {
+    color: red;
+    animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+}
+
+.winner {
+    animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 10px yellow; }
+    to { box-shadow: 0 0 25px yellow; }
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: cyan;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: white;
+    transform: scale(1.1);
+}
+
+.status {
+    font-size: 18px;
+    margin-top: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h1>🎮 Tic Tac Toe</h1>
+    <div class="board" id="board"></div>
+    <div class="status" id="status">Giliran: X</div>
+    <br>
+    <button onclick="restartGame()">🔄 Restart</button>
+</div>
+
+<script>
+const board = document.getElementById("board");
+const statusText = document.getElementById("status");
+
+let cells = [];
+let currentPlayer = "X";
+let gameActive = true;
+
+const winPatterns = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+];
+
+// buat papan
+for (let i = 0; i < 9; i++) {
+    const cell = document.createElement("div");
+    cell.classList.add("cell");
+    cell.dataset.index = i;
+    cell.addEventListener("click", handleClick);
+    board.appendChild(cell);
+    cells.push(cell);
+}
+
+function handleClick(e) {
+    const cell = e.target;
+    if (!gameActive || cell.textContent !== "") return;
+
+    cell.textContent = currentPlayer;
+    cell.classList.add(currentPlayer);
+
+    checkWinner();
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusText.textContent = "Giliran: " + currentPlayer;
+}
+
+function checkWinner() {
+    for (let pattern of winPatterns) {
+        const [a,b,c] = pattern;
+        if (
+            cells[a].textContent &&
+            cells[a].textContent === cells[b].textContent &&
+            cells[a].textContent === cells[c].textContent
+        ) {
+            statusText.textContent = "🏆 " + currentPlayer + " Menang!";
+            gameActive = false;
+
+            cells[a].classList.add("winner");
+            cells[b].classList.add("winner");
+            cells[c].classList.add("winner");
+            return;
+        }
+    }
+
+    // seri
+    if (cells.every(cell => cell.textContent !== "")) {
+        statusText.textContent = "😐 Seri!";
+        gameActive = false;
+    }
+}
+
+function restartGame() {
+    cells.forEach(cell => {
+        cell.textContent = "";
+        cell.className = "cell";
+    });
+
+    currentPlayer = "X";
+    gameActive = true;
+    statusText.textContent = "Giliran: X";
+}
+</script>
+
+</body>
+</html>
